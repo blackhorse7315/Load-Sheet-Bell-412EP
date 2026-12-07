@@ -175,6 +175,12 @@ $('fuelRef').innerHTML=[...new Set([...longTable,...latTable].map(x=>x[0]))].sor
 for(let [id] of flights)$('f_'+id).oninput=e=>{state.flight[id]=['dep','dest'].includes(id)?e.target.value.toUpperCase():e.target.value;if(['dep','dest'].includes(id))e.target.value=state.flight[id];if(['pic','sic','eob'].includes(id)){let n=names.find(n=>n.role===id&&n.name===state.flight[id]);if(n){state.flight[id+'License']=n.license;$('f_'+id+'License').value=n.license}}change()};
 $('invert').onclick=()=>{[state.flight.dep,state.flight.dest]=[state.flight.dest,state.flight.dep];render();dirty=true};
 for(let [id] of defs)for(let k of ['w','a','b'])$(k+'_'+id).oninput=e=>{state.load[id][k]=e.target.value;change()};
+// Zero is a visual placeholder on focus; retain zero in calculation until a value is entered.
+for(let [id] of defs){let el=$('w_'+id);if(['empty','oil'].includes(id))continue;
+el.onfocus=()=>{if(el.value.trim()!==''&&Number(el.value)===0)el.value=''};
+el.onblur=()=>{if(el.value.trim()===''){el.value='0';if(state.load[id].w!=='0'){state.load[id].w='0';change()}}};
+}
+
 for(let id of ['mode','onboard','ftow','flw','remarks','form','rev','eff'])$(id).oninput=e=>{if(id==='mode'&&e.target.value==='manual'){state.ftow=String(result.ft??'');state.flw=String(result.fl??'');$('ftow').value=state.ftow;$('flw').value=state.flw}state[id]=e.target.value;change()};
 $('quick').onchange=()=>{sel=$('quick').value;quick()};for(let [i,k] of [['qw','w'],['qb','b']])$(i).oninput=e=>{state.load[sel][k]=e.target.value;$(k+'_'+sel).value=e.target.value;change()};
 }
